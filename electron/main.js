@@ -20,7 +20,9 @@ function startBackend() {
   const backendPath = getBackendPath();
 
   backendProcess = spawn(process.execPath, [backendPath], {
-    cwd: app.getPath("userData"),
+    cwd: app.isPackaged
+      ? path.join(process.resourcesPath, "backend")
+      : path.join(__dirname, "..", "backend"),
     env: {
       ...process.env,
       ELECTRON_RUN_AS_NODE: "1",
@@ -28,19 +30,31 @@ function startBackend() {
       PORT: String(BACKEND_PORT),
       BELLE_DB_PATH: path.join(app.getPath("userData"), "belle.db"),
     },
-    stdio: "ignore",
+    stdio: "pipe",
     windowsHide: true,
+  });
+
+  backendProcess.stdout.on("data", (data) => {
+    console.log("[BACKEND]", data.toString());
+  });
+
+  backendProcess.stderr.on("data", (data) => {
+    console.error("[BACKEND ERROR]", data.toString());
   });
 
   backendProcess.on("error", (error) => {
     console.error("Erro ao iniciar backend:", error);
   });
+
+  backendProcess.on("exit", (code) => {
+    console.error("Backend finalizou com código:", code);
+  });
 }
 
-function waitForBackend(retries = 40) {
+function waitForBackend(retries = 50) {
   return new Promise((resolve) => {
     const check = () => {
-      const req = http.get(`http://localhost:${BACKEND_PORT}`, (res) => {
+      const req = http.get(`http://127.0.0.1:${BACKEND_PORT}`, (res) => {
         res.resume();
         resolve(true);
       });
@@ -83,7 +97,7 @@ async function createWindow() {
 
   if (app.isPackaged) {
     mainWindow.loadFile(
-      path.join(__dirname, "..", "frontend", "dist", "index.html")
+      path.join(app.getAppPath(), "frontend", "dist", "index.html")
     );
   } else {
     mainWindow.loadURL("http://localhost:5173");

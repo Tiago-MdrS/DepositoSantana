@@ -43,21 +43,31 @@ export function Sales({ setActivePage }) {
     }, 100);
   }
 
-  useEffect(() => {
-    loadData();
-    focusBarcode();
+useEffect(() => {
+  loadData();
+  focusBarcode();
 
-    const handleClick = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setSuggestions([]);
-        setSelectedSuggestionIndex(-1);
-      }
+  const handleClick = (e) => {
+    const isInteractive =
+      e.target.tagName === 'INPUT' ||
+      e.target.tagName === 'SELECT' ||
+      e.target.tagName === 'TEXTAREA' ||
+      e.target.tagName === 'OPTION' ||
+      e.target.closest('button');
+
+    if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+      setSuggestions([]);
+      setSelectedSuggestionIndex(-1);
+    }
+
+    if (!isInteractive) {
       focusBarcode();
-    };
+    }
+  };
 
-    window.addEventListener('click', handleClick);
-    return () => window.removeEventListener('click', handleClick);
-  }, []);
+  window.addEventListener('click', handleClick);
+  return () => window.removeEventListener('click', handleClick);
+}, []);
 
   function getName(p) {
     return p.name || p.nome || 'Produto';
