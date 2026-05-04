@@ -30,13 +30,27 @@ export function ModalProvider({ children }) {
       {children}
 
       {modal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-gray-900">
-              {modal.type === "confirm" ? "Confirmação" : "Informação necessária"}
-            </h2>
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-yellow-300 p-6 shadow-2xl">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-yellow-400 flex items-center justify-center text-black font-bold">
+                !
+              </div>
 
-            <p className="mt-2 text-sm text-gray-500">
+              <div>
+                <h2 className="text-lg font-bold text-black">
+                  {modal.type === "confirm"
+                    ? "Confirmação"
+                    : "Informação necessária"}
+                </h2>
+
+                <p className="text-xs text-gray-500">
+                  BelleGestor
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-600">
               {modal.message}
             </p>
 
@@ -50,7 +64,7 @@ export function ModalProvider({ children }) {
                     value: e.target.value,
                   }))
                 }
-                className="mt-4 w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-pink-500"
+                className="mt-4 w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/25"
                 placeholder="Digite aqui..."
               />
             )}
@@ -67,7 +81,7 @@ export function ModalProvider({ children }) {
                 onClick={() =>
                   close(modal.type === "prompt" ? modal.value : true)
                 }
-                className="flex-1 rounded-xl bg-pink-600 py-2.5 text-sm font-semibold text-white hover:bg-pink-700"
+                className="flex-1 rounded-xl bg-yellow-400 py-2.5 text-sm font-bold text-black hover:bg-yellow-500"
               >
                 Confirmar
               </button>

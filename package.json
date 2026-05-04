@@ -39,8 +39,8 @@
     "wait-on": "^7.0.1"
   },
   "build": {
-    "appId": "com.bellecosmeticos.app",
-    "productName": "BelleCosméticos",
+    "appId": "com.depositosantana.app",
+    "productName": "Depósito Santana",
     "files": [
       "frontend/dist/**/*",
       "electron/**/*",
@@ -73,7 +73,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "BelleCosméticos"
+      "shortcutName": "Depósito Santana"
     }
   }
 }

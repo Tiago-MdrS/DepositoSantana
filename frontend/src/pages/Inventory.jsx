@@ -1,32 +1,180 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, AlertTriangle, Filter, ScanBarcode } from 'lucide-react';
-import { useStore } from '../store';
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  AlertTriangle,
+  Filter,
+  ScanBarcode,
+  Search,
+  Package,
+} from "lucide-react";
+import { useStore } from "../store";
 import {
   getProducts,
   createProduct,
   editProduct,
   removeProduct,
-} from '../services/api';
+} from "../services/api";
 
-const CATEGORIES = [
-  { id: 'all', label: 'Todos' },
-  { id: 'maquiagem', label: 'Maquiagem' },
-  { id: 'skincare', label: 'Skincare' },
-  { id: 'perfumes', label: 'Perfumes' },
-  { id: 'cabelos', label: 'Cabelos' },
-  { id: 'corpo_banho', label: 'Corpo e Banho' },
-  { id: 'unhas', label: 'Unhas' },
-  { id: 'sobrancelhas', label: 'Sobrancelhas' },
-  { id: 'cilios', label: 'Cílios' },
-  { id: 'acessorios', label: 'Acessórios' },
-  { id: 'higiene_pessoal', label: 'Higiene Pessoal' },
-  { id: 'kits_presentes', label: 'Kits e Presentes' },
-  { id: 'outros', label: 'Outros' },
+const CATEGORIES = {
+  maquiagens: {
+  label: "Maquiagens",
+  sub: [
+    "Base",
+    "Blush",
+    "Contorno",
+    "Corretivo",
+    "Delineador",
+    "Esponjas",
+    "Fixador",
+    "Gloss",
+    "Iluminador",
+    "Lápis",
+    "Máscara de Cílios",
+    "Outros",
+    "Paletas",
+    "Pincéis",
+    "Pó",
+    "Batom",
+  ],
+},
+
+cozinha: {
+  label: "Cozinha",
+  sub: [
+    "Afiadores e Pedras de Afiar",
+    "Bandejas para Servir",
+    "Bombas de Água",
+    "Descansos de Panela",
+    "Espátulas",
+    "Facas",
+    "Facas Damasco",
+    "Filtros de Café",
+    "Frigideiras",
+    "Maçaricos e Acendedor",
+    "Moedor e Misturador",
+    "Panelas",
+    "Peneiras",
+    "Processadores de Alimentos",
+    "Raladores",
+    "Ralos",
+    "Saca-rolhas e Abridores",
+    "Talher de Bamboo",
+    "Talheres de Mesa",
+    "Talheres de Servir",
+    "Tábuas",
+    "Utilidades de Cozinha",
+    "Utensílios de Churrasco",
+    "Utensílios de Cozinha",
+    "Utensílios de Silicone",
+  ],
+},
+
+camping: {
+  label: "Camping",
+  sub: [
+    "Canivetes",
+    "Facas Esportivas",
+    "Facões Esportivos",
+    "Fogareiros",
+    "Lanternas",
+  ],
+},
+
+ferramentas: {
+  label: "Ferramentas",
+  sub: [
+    "Abraçadeiras Metálicas",
+    "Abraçadeiras de Nylon",
+    "Acessórios para Parafusadeira",
+    "Chaves",
+    "Discos",
+    "Escovas de Aço",
+    "Ferramentas Diversas",
+    "Ferramentas de Tapeceiro",
+    "Fitas Isolantes",
+    "Pontas Duplas",
+    "Trenas",
+  ],
+},
+
+utilidades_gerais: {
+  label: "Utilidades Gerais",
+  sub: [
+    "Bombas de Ar",
+    "Colas Instantâneas",
+    "Elásticos com Gancho",
+    "Funis",
+    "Ganchos",
+    "Iscas Adesivas",
+    "Kits de Reparo e Fecho Cadeado",
+    "Papelaria Fitas",
+    "Prendedores de Carga",
+    "Pulverizadores",
+  ],
+},
+
+cuidados_pessoais: {
+  label: "Cuidados Pessoais",
+  sub: [
+    "Barbearia",
+    "Barbeadores e Depiladores",
+    "Cortadores de Unha",
+    "Manicure",
+    "Pinças",
+    "Tesouras",
+    "Tesouras Multiúso",
+    "Tesouras Profissionais",
+    "Tesouras de Unha",
+    "Unhas Postiças",
+  ],
+},
+
+diversos: {
+  label: "Diversos",
+  sub: [
+    "Balança de Bioimpedância",
+    "Balanças",
+    "Chaveiros",
+    "Jogos",
+    "Outros",
+    "Tapete",
+    "Toalhas de Microfibra",
+    "Utensílios de Limpeza",
+    ],
+  },
+};
+
+const CATEGORY_LIST = [
+  { id: "all", label: "Todos" },
+  ...Object.entries(CATEGORIES).map(([id, data]) => ({
+    id,
+    label: data.label,
+  })),
 ];
 
 function getCategoryLabel(id) {
-  return CATEGORIES.find((c) => c.id === id) || { label: id };
+  if (id === "all") return "Todos";
+  return CATEGORIES[id]?.label || id || "Outros";
 }
+
+function getSubcategories(category) {
+  return CATEGORIES[category]?.sub || [];
+}
+
+const emptyForm = {
+  name: "",
+  barcode: "",
+  category: "maquiagens",
+  subcategory: "",
+  brand: "",
+  supplier: "",
+  purchasePrice: 0,
+  salePrice: 0,
+  quantity: 0,
+  minQuantity: 5,
+};
 
 export function Inventory() {
   const { isDarkMode } = useStore();
@@ -34,256 +182,453 @@ export function Inventory() {
   const [products, setProducts] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState('all');
-
-  const [formData, setFormData] = useState({
-    name: '',
-    barcode: '',
-    category: 'maquiagem',
-    color: '',
-    price: 0,
-    quantity: 0,
-    minQuantity: 5,
-  });
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedSubcategory, setSelectedSubcategory] = useState("all");
+  const [search, setSearch] = useState("");
+  const [formData, setFormData] = useState(emptyForm);
 
   async function loadProducts() {
-    const data = await getProducts();
-    setProducts(data);
+    try {
+      const data = await getProducts();
+      setProducts(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao carregar produtos. Verifique se o backend está rodando.");
+    }
   }
 
   useEffect(() => {
     loadProducts();
   }, []);
 
-  const handleOpenModal = (product = null) => {
-    if (product) {
-      setEditingId(product.id);
-      setFormData({
-        name: product.name || product.nome || '',
-        barcode: product.barcode || product.codigo_barras || '',
-        category: product.category || product.categoria || 'outros',
-        color: product.color || product.cor || '',
-        price: product.price || product.preco_venda || 0,
-        quantity: product.quantity || product.quantidade || 0,
-        minQuantity: product.minQuantity || product.estoque_minimo || 5,
-      });
-    } else {
-      setEditingId(null);
-      setFormData({
-        name: '',
-        barcode: '',
-        category: 'maquiagem',
-        color: '',
-        price: 0,
-        quantity: 0,
-        minQuantity: 5,
-      });
-    }
-
-    setShowModal(true);
-  };
-
-  const handleSubmit = async (e) => {
-  e.preventDefault();
-
-  try {
-    const data = {
-      nome: formData.name,
-      codigo_barras: String(formData.barcode || '').trim(),
-      categoria: formData.category,
-      cor: formData.color,
-      preco_compra: 0,
-      preco_venda: Number(formData.price || 0),
-      quantidade: Number(formData.quantity || 0),
-      estoque_minimo: Number(formData.minQuantity || 0),
-      fornecedor: '',
+  function normalizeProduct(product) {
+    return {
+      id: product.id,
+      name: product.name || product.nome || "",
+      barcode: product.barcode || product.codigo_barras || "",
+      category: product.category || product.categoria || "maquiagens",
+      subcategory: product.subcategory || product.subcategoria || "",
+      brand: product.brand || product.marca || "",
+      supplier: product.supplier || product.fornecedor || "",
+      purchasePrice: Number(product.purchasePrice || product.preco_compra || 0),
+      salePrice: Number(product.salePrice || product.preco_venda || product.price || 0),
+      quantity: Number(product.quantity || product.quantidade || 0),
+      minQuantity: Number(product.minQuantity || product.estoque_minimo || 0),
     };
-
-    if (editingId) {
-      await editProduct(editingId, data);
-    } else {
-      await createProduct(data);
-    }
-
-    await loadProducts();
-    setShowModal(false);
-  } catch (error) {
-    console.error(error);
-    notify.error('Erro ao cadastrar produto. Verifique se o backend está rodando.');
   }
-};
-  const handleDelete = async (id) => {
-    await removeProduct(id);
-    await loadProducts();
-  };
 
-  const lowStockProducts = products.filter(
-    (p) =>
-      Number(p.quantity || p.quantidade || 0) <=
-      Number(p.minQuantity || p.estoque_minimo || 0)
+  const normalizedProducts = useMemo(
+    () => products.map(normalizeProduct),
+    [products]
   );
 
-  const totalStock = products.reduce(
-    (acc, p) => acc + Number(p.quantity || p.quantidade || 0),
+  const availableSubcategories = useMemo(() => {
+    if (selectedCategory === "all") return [];
+    return getSubcategories(selectedCategory);
+  }, [selectedCategory]);
+
+  const filteredProducts = useMemo(() => {
+    const term = search.toLowerCase().trim();
+
+    return normalizedProducts.filter((product) => {
+      const matchCategory =
+        selectedCategory === "all" || product.category === selectedCategory;
+
+      const matchSubcategory =
+        selectedSubcategory === "all" ||
+        product.subcategory === selectedSubcategory;
+
+      const matchSearch =
+        !term ||
+        product.name.toLowerCase().includes(term) ||
+        product.barcode.toLowerCase().includes(term) ||
+        product.category.toLowerCase().includes(term) ||
+        product.subcategory.toLowerCase().includes(term) ||
+        product.brand.toLowerCase().includes(term) ||
+        product.supplier.toLowerCase().includes(term);
+
+      return matchCategory && matchSubcategory && matchSearch;
+    });
+  }, [normalizedProducts, selectedCategory, selectedSubcategory, search]);
+
+  const lowStockProducts = normalizedProducts.filter(
+    (p) => Number(p.quantity) <= Number(p.minQuantity)
+  );
+
+  const totalStock = normalizedProducts.reduce(
+    (acc, p) => acc + Number(p.quantity || 0),
     0
   );
 
-  const filteredProducts =
-    selectedCategory === 'all'
-      ? products
-      : products.filter((p) => (p.category || p.categoria) === selectedCategory);
+  const totalValue = normalizedProducts.reduce(
+    (acc, p) => acc + Number(p.salePrice || 0) * Number(p.quantity || 0),
+    0
+  );
 
-  const countByCategory = (catId) =>
-    catId === 'all'
-      ? products.length
-      : products.filter((p) => (p.category || p.categoria) === catId).length;
+  function countByCategory(catId) {
+    if (catId === "all") return normalizedProducts.length;
+    return normalizedProducts.filter((p) => p.category === catId).length;
+  }
+
+  function countBySubcategory(subcategory) {
+    return normalizedProducts.filter(
+      (p) => p.category === selectedCategory && p.subcategory === subcategory
+    ).length;
+  }
+
+  function handleCategoryFilter(categoryId) {
+    setSelectedCategory(categoryId);
+    setSelectedSubcategory("all");
+  }
+
+  function handleOpenModal(product = null) {
+    if (product) {
+      setEditingId(product.id);
+      setFormData({
+        name: product.name,
+        barcode: product.barcode,
+        category: product.category || "maquiagens",
+        subcategory: product.subcategory || "",
+        brand: product.brand || "",
+        supplier: product.supplier || "",
+        purchasePrice: product.purchasePrice || 0,
+        salePrice: product.salePrice || 0,
+        quantity: product.quantity || 0,
+        minQuantity: product.minQuantity || 5,
+      });
+    } else {
+      setEditingId(null);
+      setFormData(emptyForm);
+    }
+
+    setShowModal(true);
+  }
+
+  function handleBarcodeSearch(code) {
+    const barcode = String(code || "").trim();
+
+    if (!barcode) return;
+
+    const product = normalizedProducts.find(
+      (p) => String(p.barcode || "").trim() === barcode
+    );
+
+    if (product) {
+      setEditingId(product.id);
+      setFormData({
+        name: product.name,
+        barcode: product.barcode,
+        category: product.category || "maquiagens",
+        subcategory: product.subcategory || "",
+        brand: product.brand || "",
+        supplier: product.supplier || "",
+        purchasePrice: product.purchasePrice || 0,
+        salePrice: product.salePrice || 0,
+        quantity: product.quantity || 0,
+        minQuantity: product.minQuantity || 5,
+      });
+
+      alert("Produto encontrado no estoque.");
+    } else {
+      setEditingId(null);
+      setFormData((prev) => ({
+        ...prev,
+        barcode,
+      }));
+
+      alert("Produto não encontrado. Cadastre como novo produto.");
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    try {
+      const payload = {
+        nome: formData.name.trim(),
+        codigo_barras: String(formData.barcode || "").trim(),
+        categoria: formData.category,
+        subcategoria: formData.subcategory,
+        marca: formData.brand.trim(),
+        fornecedor: formData.supplier.trim(),
+        preco_compra: Number(formData.purchasePrice || 0),
+        preco_venda: Number(formData.salePrice || 0),
+        quantidade: Number(formData.quantity || 0),
+        estoque_minimo: Number(formData.minQuantity || 0),
+      };
+
+      if (!payload.nome) {
+        alert("Informe o nome do produto.");
+        return;
+      }
+
+      if (payload.preco_venda <= 0) {
+        alert("Informe um preço de venda válido.");
+        return;
+      }
+
+      if (editingId) {
+        await editProduct(editingId, payload);
+      } else {
+        await createProduct(payload);
+      }
+
+      await loadProducts();
+      setShowModal(false);
+      setFormData(emptyForm);
+      setEditingId(null);
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Erro ao salvar produto.");
+    }
+  }
+
+  async function handleDelete(id) {
+    const confirmDelete = confirm("Deseja remover este produto?");
+    if (!confirmDelete) return;
+
+    try {
+      await removeProduct(id);
+      await loadProducts();
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Erro ao remover produto.");
+    }
+  }
+
+const card = isDarkMode
+  ? "bg-slate-800 border-slate-700"
+  : "bg-white border-yellow-300";
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className={`text-3xl font-display font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-            Estoque
+          <h1 className={`text-3xl font-bold ${isDarkMode ? "text-black" : "text-black"}`}>
+            Estoque Geral
           </h1>
-          <p className={`text-sm mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            Gerencie seus produtos
+          <p className={`text-sm mt-1 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+            Controle produtos por categoria, subcategoria, marca, fornecedor, código de barras e estoque.
           </p>
         </div>
 
         <button
           onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg font-medium shadow-lg shadow-pink-500/20 transition-all"
-        >
+          className="flex items-center justify-center gap-2 bg-yellow-300 hover:bg-yellow-500 text-black px-4 py-2 rounded-lg font-medium shadow-lg transition-all"        >
           <Plus className="w-5 h-5" />
-          {products.length === 0 ? 'Novo Produto' : 'Cadastrar Produto'}
+          Cadastrar Produto
         </button>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className={`${isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'} border rounded-xl p-6`}>
-          <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-600'} mb-2`}>
-            Total de Produtos
-          </p>
-          <h3 className={`text-2xl font-display font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-            {products.length}
-          </h3>
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <SummaryCard title="Total de Produtos" value={normalizedProducts.length} isDarkMode={isDarkMode} />
+        <SummaryCard title="Estoque Total" value={`${totalStock} un.`} isDarkMode={isDarkMode} />
+        <SummaryCard
+          title="Valor em Estoque"
+          value={totalValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          })}
+          isDarkMode={isDarkMode}
+        />
 
-        <div className={`${isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'} border rounded-xl p-6`}>
-          <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-600'} mb-2`}>
-            Estoque Total
-          </p>
-          <h3 className={`text-2xl font-display font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-            {totalStock} unidades
-          </h3>
-        </div>
-
-        <div
-          className={`${
-            lowStockProducts.length > 0
-              ? isDarkMode
-                ? 'bg-slate-800 border-yellow-500'
-                : 'bg-yellow-50 border-yellow-500'
-              : isDarkMode
-              ? 'bg-slate-800 border-pink-900/40'
-              : 'bg-white border-pink-100'
-          } border rounded-xl p-6`}
-        >
-          <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-600'} mb-2 flex items-center gap-2`}>
+        <div className={`border rounded-xl p-5 ${
+          lowStockProducts.length > 0
+            ? isDarkMode
+              ? "bg-slate-800 border-yellow-500"
+              : "bg-yellow-50 border-yellow-400"
+            : card
+        }`}>
+          <p className={`text-sm font-medium mb-2 flex items-center gap-2 ${
+            isDarkMode ? "text-slate-400" : "text-slate-600"
+          }`}>
             {lowStockProducts.length > 0 && <AlertTriangle className="w-4 h-4 text-yellow-500" />}
             Estoque Baixo
           </p>
-          <h3 className={`text-2xl font-display font-bold ${lowStockProducts.length > 0 ? 'text-yellow-500' : isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+
+          <h3 className={`text-2xl font-bold ${
+            lowStockProducts.length > 0
+              ? "text-yellow-500"
+              : isDarkMode
+              ? "text-white"
+              : "text-gray-900"
+          }`}>
             {lowStockProducts.length}
           </h3>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className={`${isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'} border rounded-xl p-4`}>
-        <div className="flex items-center gap-2 mb-3">
-          <Filter className={`w-4 h-4 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} />
-          <span className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-            Filtrar por Categoria
-          </span>
+      <div className={`${card} border rounded-xl p-4 space-y-4`}>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-2">
+            <Filter className={`w-4 h-4 ${isDarkMode ? "text-slate-400" : "text-black"}`} />
+            <span className={`text-sm font-semibold text-black ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
+              Filtros
+            </span>
+          </div>
+
+          <div className="relative w-full md:w-96">
+            <Search className={`absolute left-3 top-2.5 w-5 h-5 ${
+              isDarkMode ? "text-slate-400" : "text-black"
+            }`} />
+
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nome, código, subcategoria, marca ou fornecedor"
+              className={`w-full pl-10 pr-4 py-2 border rounded-lg ${
+                isDarkMode
+                  ? "bg-slate-700 border-slate-600 text-black placeholder:text-slate-400"
+                  : "bg-white border-yellow-300 text-gray-900"
+              }`}
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => {
+          {CATEGORY_LIST.map((cat) => {
             const count = countByCategory(cat.id);
-            if (cat.id !== 'all' && count === 0) return null;
+            if (cat.id !== "all" && count === 0) return null;
 
-            const isActive = selectedCategory === cat.id;
+            const active = selectedCategory === cat.id;
 
             return (
               <button
                 key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
+                onClick={() => handleCategoryFilter(cat.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all border ${
-                  isActive
-                    ? 'bg-pink-600 text-white border-pink-600 shadow-md shadow-pink-500/20'
+                  active
+                    ? "bg-yellow-400 text-black border-yellow-400"
                     : isDarkMode
-                    ? 'bg-slate-700 text-slate-300 border-slate-600 hover:bg-pink-500/10 hover:text-pink-100 hover:border-pink-500/30'
-                    : 'bg-pink-50 text-slate-700 border-pink-100 hover:bg-pink-100 hover:text-pink-600'
+                    ? "bg-slate-700 text-slate-300 border-slate-600 hover:border-yellow-400"
+                    : "bg-yellow-100 text-slate-700 border-yellow-200 hover:bg-yellow-200"
                 }`}
               >
-                <span>{cat.label}</span>
-                <span
-                  className={`text-xs px-1.5 py-0.5 rounded-full ${
-                    isActive
-                      ? 'bg-pink-700 text-white'
-                      : isDarkMode
-                      ? 'bg-slate-600 text-slate-400'
-                      : 'bg-white text-slate-500'
-                  }`}
-                >
+                {cat.label}
+                <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                  active
+                    ? "bg-yellow-500 text-black"
+                    : isDarkMode
+                    ? "bg-slate-600 text-slate-300"
+                    : "bg-white text-slate-500"
+                }`}>
                   {count}
                 </span>
               </button>
             );
           })}
         </div>
+
+        {selectedCategory !== "all" && (
+          <div className={`mt-3 rounded-xl border p-4 ${
+            isDarkMode
+              ? "bg-slate-900/40 border-slate-700"
+              : "bg-slate-50 border-slate-200"
+          }`}>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className={`text-xs font-bold uppercase tracking-wider ${
+                  isDarkMode ? "text-slate-300" : "text-slate-600"
+                }`}>
+                  Subcategorias
+                </p>
+
+                <p className={`text-xs mt-0.5 ${
+                  isDarkMode ? "text-slate-500" : "text-slate-400"
+                }`}>
+                  {getCategoryLabel(selectedCategory)}
+                </p>
+              </div>
+
+              <span className={`text-xs px-2 py-1 rounded-lg font-semibold ${
+                isDarkMode
+                  ? "bg-slate-800 text-slate-300"
+                  : "bg-white text-slate-500 border border-slate-200"
+              }`}>
+                {availableSubcategories.length} opções
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-2">
+              <button
+                onClick={() => setSelectedSubcategory("all")}
+                className={`px-3 py-2 rounded-lg text-xs font-semibold border text-left transition-all ${
+                  selectedSubcategory === "all"
+                    ? "bg-yellow-400 text-black border-yellow-400 shadow-sm"
+                    : isDarkMode
+                    ? "bg-slate-800 text-slate-300 border-slate-700 hover:border-yellow-400"
+                    : "bg-white text-slate-700 border-slate-200 hover:border-yellow-300 hover:bg-yellow-100"
+                }`}
+              >
+                Todas
+              </button>
+
+              {availableSubcategories.map((sub) => {
+                const count = countBySubcategory(sub);
+                const active = selectedSubcategory === sub;
+
+                return (
+                  <button
+                    key={sub}
+                    onClick={() => setSelectedSubcategory(sub)}
+                    className={`px-3 py-2 rounded-lg text-xs font-semibold border text-left transition-all ${
+                      active
+                        ? "bg-yellow-400 text-black border-yellow-400 shadow-sm"
+                        : isDarkMode
+                        ? "bg-slate-800 text-slate-300 border-slate-700 hover:border-yellow-400"
+                        : "bg-white text-slate-700 border-slate-200 hover:border-yellow-300 hover:bg-yellow-100"
+                    }`}
+                  >
+                    <span className="block truncate">{sub}</span>
+                    {count > 0 && (
+                      <span className={`block mt-1 text-[10px] ${
+                        active ? "text-yellow-100" : "text-slate-400"
+                      }`}>
+                        {count} produto{count > 1 ? "s" : ""}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Empty State */}
-      {products.length === 0 ? (
-        <div className={`${isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'} border rounded-xl p-12 flex flex-col items-center justify-center text-center`}>
-          <div className="w-16 h-16 rounded-full bg-pink-600/10 flex items-center justify-center mb-4">
-            <ScanBarcode className="w-8 h-8 text-pink-600" />
-          </div>
-
-          <h2 className={`text-xl font-display font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-            Nenhum produto cadastrado ainda
-          </h2>
-
-          <p className={`text-sm max-w-md mb-6 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            Comece adicionando seu primeiro produto para controlar categorias, códigos de barras, preços e estoque.
-          </p>
-
-          <button
-            onClick={() => handleOpenModal()}
-            className="flex items-center gap-2 bg-pink-600 hover:bg-pink-700 text-white px-5 py-3 rounded-lg font-medium shadow-lg shadow-pink-500/20 transition-all"
-          >
-            <Plus className="w-5 h-5" />
-            Cadastrar primeiro produto
-          </button>
-        </div>
+      {normalizedProducts.length === 0 ? (
+        <EmptyState isDarkMode={isDarkMode} onCreate={() => handleOpenModal()} />
       ) : filteredProducts.length === 0 ? (
-        <div className={`${isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'} border rounded-xl p-10 flex flex-col items-center justify-center text-center`}>
-          <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            Nenhum produto na categoria <strong>{getCategoryLabel(selectedCategory).label}</strong>.
+        <div className={`${card} border rounded-xl p-10 flex flex-col items-center justify-center text-center`}>
+          <Package className="w-10 h-10 text-yellow-500 mb-3" />
+          <p className={isDarkMode ? "text-slate-400" : "text-black"}>
+            Nenhum produto encontrado com os filtros atuais.
           </p>
         </div>
       ) : (
-        <div className={`${isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'} border rounded-xl overflow-hidden`}>
+        <div className={`${card} border rounded-xl overflow-hidden`}>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[1250px]">
               <thead>
-                <tr className={`border-b ${isDarkMode ? 'border-pink-900/40 bg-slate-700' : 'border-pink-100 bg-pink-50'}`}>
-                  {['Produto', 'Código Barras', 'Categoria', 'Cor', 'Preço', 'Qtd.', 'Mínimo', 'Status', 'Ações'].map((h) => (
-                    <th key={h} className={`px-4 py-4 text-left text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                <tr className={`border-b ${
+                  isDarkMode ? "border-slate-700 bg-slate-700" : "border-yellow-300 bg-yellow-100"
+                }`}>
+                  {[
+                    "Produto",
+                    "Código",
+                    "Categoria",
+                    "Subcategoria",
+                    "Marca",
+                    "Fornecedor",
+                    "Compra",
+                    "Venda",
+                    "Qtd.",
+                    "Mín.",
+                    "Status",
+                    "Ações",
+                  ].map((h) => (
+                    <th key={h} className={`px-4 py-4 text-left text-sm font-semibold ${
+                      isDarkMode ? "text-slate-300" : "text-slate-700"
+                    }`}>
                       {h}
                     </th>
                   ))}
@@ -291,83 +636,105 @@ export function Inventory() {
               </thead>
 
               <tbody>
-                {filteredProducts.map((product) => {
-                  const cat = getCategoryLabel(product.category || product.categoria || 'outros');
-                  const productName = product.name || product.nome || '';
-                  const productBarcode = product.barcode || product.codigo_barras || '';
-                  const productColor = product.color || product.cor || '';
-                  const productPrice = product.price || product.preco_venda || 0;
-                  const productQuantity = product.quantity || product.quantidade || 0;
-                  const productMinQuantity = product.minQuantity || product.estoque_minimo || 0;
+                {filteredProducts.map((product) => (
+                  <tr key={product.id} className={`border-b transition-colors ${
+                    isDarkMode
+                      ? "border-slate-700  hover:bg-yellow-400/10"
+                      : "border-yellow-300 hover:bg-yellow-100"
+                  }`}>
+                    <td className={`px-4 py-4 text-sm font-medium ${
+                      isDarkMode ? "text-white" : "text-gray-900"
+                    }`}>
+                      {product.name}
+                    </td>
 
-                  return (
-                    <tr
-                      key={product.id}
-                      className={`border-b ${
-                        isDarkMode
-                          ? 'border-slate-700 hover:bg-pink-500/10'
-                          : 'border-pink-100 hover:bg-pink-50'
-                      } transition-colors`}
-                    >
-                      <td className={`px-4 py-4 text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                        {productName}
-                      </td>
+                    <td className={`px-4 py-4 text-sm ${
+                      isDarkMode ? "text-slate-300" : "text-slate-600"
+                    }`}>
+                      {product.barcode ? (
+                        <span className="flex items-center gap-2">
+                          <ScanBarcode className="w-4 h-4 text-black" />
+                          {product.barcode}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
 
-                      <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {productBarcode ? (
-                          <span className="flex items-center gap-2">
-                            <ScanBarcode className="w-4 h-4 text-pink-600" />
-                            {productBarcode}
-                          </span>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
+                    <td className="px-4 py-4">
+                      <span className="inline-block bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">
+                        {getCategoryLabel(product.category)}
+                      </span>
+                    </td>
 
-                      <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {cat.label}
-                      </td>
+                    <td className={`px-4 py-4 text-sm ${
+                      isDarkMode ? "text-slate-300" : "text-slate-600"
+                    }`}>
+                      {product.subcategory || "—"}
+                    </td>
 
-                      <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {productColor || '—'}
-                      </td>
+                    <td className={`px-4 py-4 text-sm ${
+                      isDarkMode ? "text-slate-300" : "text-slate-600"
+                    }`}>
+                      {product.brand || "—"}
+                    </td>
 
-                      <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                        R$ {Number(productPrice || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                      </td>
+                    <td className={`px-4 py-4 text-sm ${
+                      isDarkMode ? "text-slate-300" : "text-slate-600"
+                    }`}>
+                      {product.supplier || "—"}
+                    </td>
 
-                      <td className={`px-4 py-4 text-sm font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                        {productQuantity}
-                      </td>
+                    <td className={`px-4 py-4 text-sm ${
+                      isDarkMode ? "text-slate-300" : "text-slate-600"
+                    }`}>
+                      {product.purchasePrice.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                    </td>
 
-                      <td className={`px-4 py-4 text-sm ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {productMinQuantity}
-                      </td>
+                    <td className={`px-4 py-4 text-sm font-semibold ${
+                      isDarkMode ? "text-white" : "text-gray-900"
+                    }`}>
+                      {product.salePrice.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                    </td>
 
-                      <td className="px-4 py-4">
-                        {Number(productQuantity) === 0 ? (
-                          <span className="inline-block bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                            Sem Estoque
-                          </span>
-                        ) : Number(productQuantity) <= Number(productMinQuantity) ? (
-                          <span className="inline-block bg-yellow-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                            Baixo
-                          </span>
-                        ) : (
-                          <span className="inline-block bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                            OK
-                          </span>
-                        )}
-                      </td>
+                    <td className={`px-4 py-4 text-sm font-semibold ${
+                      isDarkMode ? "text-white" : "text-gray-900"
+                    }`}>
+                      {product.quantity}
+                    </td>
 
-                      <td className="px-4 py-4 flex gap-2">
+                    <td className={`px-4 py-4 text-sm ${
+                      isDarkMode ? "text-slate-300" : "text-slate-600"
+                    }`}>
+                      {product.minQuantity}
+                    </td>
+
+                    <td className="px-4 py-4">
+                      {Number(product.quantity) === 0 ? (
+                        <Badge color="red" text="Sem Estoque" />
+                      ) : Number(product.quantity) <= Number(product.minQuantity) ? (
+                        <Badge color="yellow" text="Baixo" />
+                      ) : (
+                        <Badge color="green" text="OK" />
+                      )}
+                    </td>
+
+                    <td className="px-4 py-4">
+                      <div className="flex gap-2">
                         <button
                           onClick={() => handleOpenModal(product)}
                           className={`p-2 rounded-lg transition-all ${
                             isDarkMode
-                              ? 'hover:bg-pink-600 text-slate-300 hover:text-white'
-                              : 'hover:bg-pink-600 text-pink-600 hover:text-white'
+                              ? "hover:bg-yellow-600 text-slate-300 hover:text-white"
+                              : "hover:bg-yellow-600 text-yellow-600 hover:text-white"
                           }`}
+                          title="Editar"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
@@ -375,152 +742,360 @@ export function Inventory() {
                         <button
                           onClick={() => handleDelete(product.id)}
                           className="p-2 rounded-lg hover:bg-red-500 hover:text-white text-red-400 transition-colors"
+                          title="Excluir"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </div>
       )}
 
-      {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className={`${isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'} border rounded-xl p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto`}>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className={`text-2xl font-display font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                {editingId ? 'Editar Produto' : 'Novo Produto'}
-              </h2>
+        <ProductModal
+          isDarkMode={isDarkMode}
+          editingId={editingId}
+          formData={formData}
+          setFormData={setFormData}
+          onClose={() => setShowModal(false)}
+          onSubmit={handleSubmit}
+          onBarcodeSearch={handleBarcodeSearch}
+        />
+      )}
+    </div>
+  );
+}
 
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className={`p-2 rounded-lg transition-colors ${isDarkMode ? 'hover:bg-pink-500/10 text-slate-400 hover:text-pink-100' : 'hover:bg-pink-50 text-slate-500 hover:text-pink-600'}`}
-                aria-label="Fechar"
-              >
-                ✕
-              </button>
+function SummaryCard({ title, value, isDarkMode }) {
+  return (
+    <div className={`border rounded-xl p-5 ${
+      isDarkMode ? "bg-slate-800 border-slate-700" : "bg-white border-yellow-300"
+    }`}>
+      <p className={`text-sm font-medium mb-2 ${isDarkMode ? "text-slate-400" : "text-slate-600"}`}>
+        {title}
+      </p>
+      <h3 className={`text-2xl font-bold ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+        {value}
+      </h3>
+    </div>
+  );
+}
+
+function Badge({ color, text }) {
+  const colors = {
+    red: "bg-red-500",
+    yellow: "bg-yellow-500",
+    green: "bg-green-500",
+  };
+
+  return (
+    <span className={`inline-block ${colors[color]} text-white px-3 py-1 rounded-full text-xs font-bold`}>
+      {text}
+    </span>
+  );
+}
+
+function EmptyState({ isDarkMode, onCreate }) {
+  return (
+    <div className={`border rounded-xl p-12 flex flex-col items-center justify-center text-center ${
+      isDarkMode ? "bg-slate-800 border-slate-700" : "bg-white border-yellow-300"
+    }`}>
+      <div className="w-16 h-16 rounded-full bg-yellow-600/10 flex items-center justify-center mb-4">
+        <ScanBarcode className="w-8 h-8 text-yellow-600" />
+      </div>
+
+      <h2 className={`text-xl font-bold mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+        Nenhum produto cadastrado
+      </h2>
+
+      <p className={`text-sm max-w-md mb-6 ${isDarkMode ? "text-slate-400" : "text-black"}`}>
+        Cadastre produtos por categoria e subcategoria.
+      </p>
+
+      <button
+        onClick={onCreate}
+        className="flex items-center gap-2 bg-yellow-300 hover:bg-yellow-500 text-black px-5 py-3 rounded-lg font-medium shadow-lg shadow-yellow-500/20 transition-all"
+      >
+        <Plus className="w-5 h-5" />
+        Cadastrar primeiro produto
+      </button>
+    </div>
+  );
+}
+
+function ProductModal({
+  isDarkMode,
+  editingId,
+  formData,
+  setFormData,
+  onClose,
+  onSubmit,
+  onBarcodeSearch,
+}) {
+  const subcategories = getSubcategories(formData.category);
+
+  function handleCategoryChange(value) {
+    setFormData({
+      ...formData,
+      category: value,
+      subcategory: "",
+    });
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className={`border rounded-xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto ${
+        isDarkMode ? "bg-slate-800 border-slate-700" : "bg-white border-yellow-300"
+      }`}>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className={`text-2xl font-bold ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+            {editingId ? "Editar Produto" : "Novo Produto"}
+          </h2>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className={`p-2 rounded-lg transition-colors ${
+              isDarkMode
+                ? "hover:bg-slate-700 text-slate-400"
+                : "hover:bg-yellow-100 text-slate-500"
+            }`}
+          >
+            ✕
+          </button>
+        </div>
+
+        <form onSubmit={onSubmit} className="space-y-4">
+          <InputField
+            label="Nome do Produto"
+            placeholder="Ex: Batom, panela, faca, lanterna, chaveiro..."
+            value={formData.name}
+            onChange={(value) => setFormData({ ...formData, name: value })}
+            isDarkMode={isDarkMode}
+            required
+          />
+
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${isDarkMode ? "text-slate-300" : "text-black"}`}>
+              Código de Barras
+            </label>
+
+            <div className="relative">
+              <ScanBarcode className={`absolute left-3 top-2.5 w-5 h-5 ${
+                isDarkMode ? "text-slate-400" : "text-black"
+              }`} />
+
+              <input
+                type="text"
+                placeholder="Bipe ou digite o código"
+                value={formData.barcode}
+                onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    onBarcodeSearch(e.target.value);
+                  }
+                }}
+                className={`w-full pl-10 pr-4 py-2 border rounded-lg ${
+                  isDarkMode
+                    ? "bg-slate-700 border-slate-600 text-white placeholder:text-gray-400"
+                    : "bg-white border-yellow-300 text-black placeholder:text-gray-500"
+                }`}
+              />
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <InputField
-                label="Nome do Produto"
-                placeholder="Ex: Gloss Labial"
-                value={formData.name}
-                onChange={(value) => setFormData({ ...formData, name: value })}
-                isDarkMode={isDarkMode}
-                required
-              />
-
-              <div>
-                <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                  Código de Barras
-                </label>
-
-                <div className="relative">
-                  <ScanBarcode className={`absolute left-3 top-2.5 w-5 h-5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} />
-
-                  <input
-                    type="text"
-                    placeholder="Bipe ou digite o código"
-                    value={formData.barcode}
-                    onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                    className={`w-full pl-10 pr-4 py-2 border rounded-lg ${
-                      isDarkMode
-                        ? 'bg-slate-700 border-slate-600 text-white placeholder:text-slate-400'
-                        : 'bg-white border-pink-200 text-gray-900 placeholder:text-slate-500'
-                    }`}
-                  />
-                </div>
-
-                <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Use um leitor USB/Bluetooth ou digite manualmente.
-                </p>
-              </div>
-
-              <div>
-                <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                  Categoria
-                </label>
-
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg ${isDarkMode ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-pink-200 text-gray-900'}`}
-                  required
-                >
-                  {CATEGORIES.filter((c) => c.id !== 'all').map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <InputField
-                label="Cor"
-                placeholder="Ex: Rosa brilhante"
-                value={formData.color}
-                onChange={(value) => setFormData({ ...formData, color: value })}
-                isDarkMode={isDarkMode}
-              />
-
-              <InputField
-                label="Preço (R$)"
-                type="number"
-                value={formData.price}
-                onChange={(value) => setFormData({ ...formData, price: value })}
-                isDarkMode={isDarkMode}
-                required
-                step="0.01"
-                min="0"
-              />
-
-              <div className="grid grid-cols-2 gap-4">
-                <InputField
-                  label="Quantidade"
-                  type="number"
-                  value={formData.quantity}
-                  onChange={(value) => setFormData({ ...formData, quantity: value })}
-                  isDarkMode={isDarkMode}
-                  required
-                  min="0"
-                />
-
-                <InputField
-                  label="Qtd. Mínima"
-                  type="number"
-                  value={formData.minQuantity}
-                  onChange={(value) => setFormData({ ...formData, minQuantity: value })}
-                  isDarkMode={isDarkMode}
-                  required
-                  min="0"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${isDarkMode ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-200 hover:bg-slate-300 text-gray-900'}`}
-                >
-                  Cancelar
-                </button>
-
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-lg font-medium transition-colors"
-                >
-                  {editingId ? 'Atualizar' : 'Cadastrar'}
-                </button>
-              </div>
-            </form>
+            <p className={`text-xs mt-1 ${isDarkMode ? "text-slate-400" : "text-black"}`}>
+              Leitor USB funciona como teclado: clique no campo e bipe o produto.
+            </p>
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <SelectField
+              label="Categoria"
+              value={formData.category}
+              onChange={handleCategoryChange}
+              isDarkMode={isDarkMode}
+              options={CATEGORY_LIST.filter((c) => c.id !== "all")}
+            />
+
+            <SelectField
+              label="Subcategoria"
+              value={formData.subcategory}
+              onChange={(value) => setFormData({ ...formData, subcategory: value })}
+              isDarkMode={isDarkMode}
+              options={subcategories.map((sub) => ({ id: sub, label: sub }))}
+              placeholder="Selecione a subcategoria"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <InputField
+              label="Marca"
+              placeholder="Ex: Ruby Rose, Importado, Sem marca..."
+              value={formData.brand}
+              onChange={(value) => setFormData({ ...formData, brand: value })}
+              isDarkMode={isDarkMode}
+            />
+
+            <InputField
+              label="Fornecedor"
+              placeholder="Ex: Distribuidora X"
+              value={formData.supplier}
+              onChange={(value) => setFormData({ ...formData, supplier: value })}
+              isDarkMode={isDarkMode}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <InputField
+              label="Preço de Compra (R$)"
+              type="number"
+              value={formData.purchasePrice}
+              onChange={(value) => setFormData({ ...formData, purchasePrice: value })}
+              isDarkMode={isDarkMode}
+              step="0.01"
+              min="0"
+            />
+
+            <InputField
+              label="Preço de Venda (R$)"
+              type="number"
+              value={formData.salePrice}
+              onChange={(value) => setFormData({ ...formData, salePrice: value })}
+              isDarkMode={isDarkMode}
+              required
+              step="0.01"
+              min="0"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <InputField
+              label="Quantidade"
+              type="number"
+              value={formData.quantity}
+              onChange={(value) => setFormData({ ...formData, quantity: value })}
+              isDarkMode={isDarkMode}
+              required
+              min="0"
+            />
+
+            <InputField
+              label="Estoque Mínimo"
+              type="number"
+              value={formData.minQuantity}
+              onChange={(value) => setFormData({ ...formData, minQuantity: value })}
+              isDarkMode={isDarkMode}
+              required
+              min="0"
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${
+                isDarkMode
+                  ? "bg-slate-700 hover:bg-slate-600 text-white"
+                  : "bg-slate-200 hover:bg-slate-300 text-gray-900"
+              }`}
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 bg-yellow-300 hover:bg-yellow-500 text-black rounded-lg font-medium transition-colors"
+            >
+              {editingId ? "Atualizar" : "Cadastrar"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+function SelectField({
+  label,
+  value,
+  onChange,
+  isDarkMode,
+  options = [],
+  placeholder,
+}) {
+  const [open, setOpen] = useState(false);
+
+  const selected = options.find((o) => o.id === value);
+
+  return (
+    <div className="relative">
+      <label
+        className={`block text-sm font-medium mb-2 ${
+          isDarkMode ? "text-slate-300" : "text-slate-700"
+        }`}
+      >
+        {label}
+      </label>
+
+      {/* BOTÃO */}
+      <div
+        onClick={() => setOpen(!open)}
+        className={`w-full px-4 py-2 border rounded-lg cursor-pointer flex justify-between items-center ${
+          isDarkMode
+            ? "bg-slate-700 border-slate-600 text-white"
+            : "bg-white border-yellow-300 text-gray-900"
+        }`}
+      >
+        <span className={value ? "" : "text-gray-400"}>
+          {selected?.label || placeholder || "Selecione"}
+        </span>
+
+        <span className="text-xs">▼</span>
+      </div>
+
+      {/* DROPDOWN */}
+      {open && (
+        <div
+          className={`absolute z-[9999] mt-1 w-full rounded-lg border shadow-lg max-h-60 overflow-y-auto ${
+            isDarkMode
+              ? "bg-slate-800 border-slate-700"
+              : "bg-white border-yellow-300"
+          }`}
+        >
+          {placeholder && (
+            <div
+              onClick={() => {
+                onChange("");
+                setOpen(false);
+              }}
+              className="px-4 py-2 text-sm hover:bg-yellow-100 cursor-pointer"
+            >
+              {placeholder}
+            </div>
+          )}
+
+          {options.map((option) => (
+            <div
+              key={option.id}
+              onClick={() => {
+                onChange(option.id);
+                setOpen(false);
+              }}
+              className={`px-4 py-2 text-sm cursor-pointer transition ${
+                value === option.id
+                  ? "bg-yellow-300 text-white"
+                  : "hover:bg-yellow-100"
+              }`}
+            >
+              {option.label}
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -529,7 +1104,7 @@ export function Inventory() {
 
 function InputField({
   label,
-  type = 'text',
+  type = "text",
   placeholder,
   value,
   onChange,
@@ -540,7 +1115,7 @@ function InputField({
 }) {
   return (
     <div>
-      <label className={`block text-sm font-medium mb-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+      <label className={`block text-sm font-medium mb-2 ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
         {label}
       </label>
 
@@ -553,8 +1128,8 @@ function InputField({
         onChange={(e) => onChange(e.target.value)}
         className={`w-full px-4 py-2 border rounded-lg ${
           isDarkMode
-            ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-500'
-            : 'bg-white border-pink-200 text-gray-900'
+            ? "bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+            : "bg-white border-yellow-300 text-gray-900"
         }`}
         required={required}
       />

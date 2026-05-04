@@ -49,7 +49,7 @@ export function Dashboard() {
   const money = (value) =>
     `R$ ${Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
-  const card = 'bg-white border border-pink-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200';
+  const card = 'bg-white border border-yellow-300 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200';
 
   const StatChip = ({ value, positive }) => {
     const isPositive = positive ?? value >= 0;
@@ -72,8 +72,8 @@ export function Dashboard() {
             {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
           </p>
         </div>
-        <div className="hidden md:flex items-center gap-2 bg-pink-50 text-pink-700 border border-pink-200 rounded-xl px-4 py-2 text-sm font-medium">
-          <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse" />
+        <div className="hidden md:flex items-center gap-2 bg-yellow-100 text-yellow-700 border border-yellow-300 rounded-xl px-4 py-2 text-sm font-medium">
+          <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" />
           Ao vivo
         </div>
       </div>
@@ -121,7 +121,7 @@ export function Dashboard() {
         </div>
 
         {/* Estoque */}
-        <div className={`${card} p-5 ${lowStockProducts.length > 0 ? 'border-yellow-200 bg-yellow-50/30' : ''}`}>
+        <div className={`${card} p-5 ${lowStockProducts.length > 0 ? 'border-yellow-300 bg-yellow-50/30' : ''}`}>
           <div className="flex items-start justify-between mb-4">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${lowStockProducts.length > 0 ? 'bg-yellow-100' : 'bg-blue-50'}`}>
               <Package className={`w-5 h-5 ${lowStockProducts.length > 0 ? 'text-yellow-600' : 'text-blue-500'}`} />
@@ -155,31 +155,31 @@ export function Dashboard() {
               <AreaChart data={salesLast31Days}>
                 <defs>
                   <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E91E63" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#E91E63" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#facc15" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#facc15" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#fce7f3" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#fef3c7" />
                 <XAxis dataKey="date" stroke="#94a3b8" style={{ fontSize: '11px' }} />
                 <YAxis stroke="#94a3b8" style={{ fontSize: '11px' }} tickFormatter={(v) => `R$${v}`} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#fff', border: '1px solid #fce7f3', borderRadius: '10px', fontSize: '13px' }}
+                  contentStyle={{ backgroundColor: '#fff', border: '1px solid #facc15', borderRadius: '10px', fontSize: '13px' }}
                   formatter={(v) => [money(v), 'Vendas']}
                 />
                 <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="#E91E63"
+                  stroke="#facc15"
                   strokeWidth={2.5}
                   fill="url(#salesGrad)"
                   dot={false}
-                  activeDot={{ r: 5, fill: '#C2185B' }}
+                  activeDot={{ r: 5, fill: '#eab308' }}
                 />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[260px] flex flex-col items-center justify-center rounded-xl border border-dashed border-pink-200 text-gray-400">
-              <DollarSign className="w-10 h-10 mb-2 text-pink-300" />
+            <div className="h-[260px] flex flex-col items-center justify-center rounded-xl border border-dashed border-yellow-300 text-gray-400">
+              <DollarSign className="w-10 h-10 mb-2 text-yellow-400" />
               <p className="font-medium text-sm">Sem vendas registradas ainda</p>
               <p className="text-xs mt-1">Os dados aparecerão automaticamente.</p>
             </div>
@@ -303,7 +303,7 @@ export function Dashboard() {
               {mostSoldProducts.map((product, index) => {
                 const maxSold = Math.max(...mostSoldProducts.map((p) => p.sold));
                 const width = maxSold > 0 ? (product.sold / maxSold) * 100 : 0;
-                const colors = ['bg-pink-500', 'bg-pink-400', 'bg-pink-300', 'bg-pink-200', 'bg-pink-100'];
+                const colors = ['bg-yellow-500', 'bg-yellow-400', 'bg-yellow-300', 'bg-yellow-200', 'bg-yellow-100'];
 
                 return (
                   <div key={product.id} className="flex items-center gap-3">
@@ -313,9 +313,9 @@ export function Dashboard() {
                         <span className="text-sm font-medium text-gray-700">{product.name}</span>
                         <span className="text-sm font-bold text-gray-900">{product.sold}×</span>
                       </div>
-                      <div className="w-full h-2 bg-pink-50 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-yellow-50 rounded-full overflow-hidden">
                         <div
-                          className={`h-full ${colors[index] || 'bg-pink-100'} rounded-full transition-all duration-500`}
+                          className={`h-full ${colors[index] || 'bg-yellow-100'} rounded-full transition-all duration-500`}
                           style={{ width: `${width}%` }}
                         />
                       </div>
@@ -325,8 +325,8 @@ export function Dashboard() {
               })}
             </div>
           ) : (
-            <div className="h-40 flex flex-col items-center justify-center rounded-xl border border-dashed border-pink-200 text-gray-400">
-              <Package className="w-9 h-9 mb-2 text-pink-300" />
+            <div className="h-40 flex flex-col items-center justify-center rounded-xl border border-dashed border-yellow-300 text-gray-400">
+              <Package className="w-9 h-9 mb-2 text-yellow-400" />
               <p className="font-medium text-sm">Nenhuma venda ainda</p>
               <p className="text-xs mt-1">O ranking aparecerá automaticamente.</p>
             </div>

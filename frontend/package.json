@@ -34,8 +34,8 @@
     "wait-on": "^7.0.1"
   },
   "build": {
-    "appId": "com.bellegestor.app",
-    "productName": "BelleGestor",
+    "appId": "com.depositosantana.app",
+    "productName": "Depósito Santana",
 
     "files": [
       "frontend/dist/**/*",
@@ -76,7 +76,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "BelleGestor"
+      "shortcutName": "Depósito Santana"
     }
   }
 }

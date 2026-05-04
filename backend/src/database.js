@@ -9,11 +9,16 @@ db.exec(`
     nome TEXT NOT NULL,
     codigo_barras TEXT UNIQUE,
     categoria TEXT,
+    subcategoria TEXT,
+    marca TEXT,
     preco_compra REAL DEFAULT 0,
     preco_venda REAL NOT NULL,
     quantidade INTEGER DEFAULT 0,
     estoque_minimo INTEGER DEFAULT 5,
     fornecedor TEXT,
+    unidade TEXT DEFAULT 'UN',
+    localizacao TEXT,
+    observacoes TEXT,
     data_cadastro TEXT DEFAULT CURRENT_TIMESTAMP,
     ativo INTEGER DEFAULT 1
   );
@@ -54,16 +59,22 @@ db.exec(`
   );
 `);
 
-try {
-  db.prepare(`ALTER TABLE vendas ADD COLUMN status TEXT DEFAULT 'finalizada'`).run();
-} catch {}
+const migrations = [
+  `ALTER TABLE produtos ADD COLUMN subcategoria TEXT`,
+  `ALTER TABLE produtos ADD COLUMN marca TEXT`,
+  `ALTER TABLE produtos ADD COLUMN unidade TEXT DEFAULT 'UN'`,
+  `ALTER TABLE produtos ADD COLUMN localizacao TEXT`,
+  `ALTER TABLE produtos ADD COLUMN observacoes TEXT`,
 
-try {
-  db.prepare(`ALTER TABLE vendas ADD COLUMN motivo_cancelamento TEXT`).run();
-} catch {}
+  `ALTER TABLE vendas ADD COLUMN status TEXT DEFAULT 'finalizada'`,
+  `ALTER TABLE vendas ADD COLUMN motivo_cancelamento TEXT`,
+  `ALTER TABLE vendas ADD COLUMN data_cancelamento TEXT`,
+];
 
-try {
-  db.prepare(`ALTER TABLE vendas ADD COLUMN data_cancelamento TEXT`).run();
-} catch {}
+for (const migration of migrations) {
+  try {
+    db.prepare(migration).run();
+  } catch {}
+}
 
 export default db;

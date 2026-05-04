@@ -252,7 +252,7 @@ export function Reports() {
       { align: 'right' }
     );
 
-    doc.setDrawColor(30, 30, 30);
+    doc.setDrawColor(253, 224, 71);
     doc.setLineWidth(0.6);
     doc.line(12, 40, pageWidth - 12, 40);
 
@@ -279,18 +279,18 @@ export function Reports() {
         font: 'helvetica',
         fontSize: 9,
         cellPadding: 3,
-        textColor: [20, 20, 20],
-        lineColor: [180, 180, 180],
+        textColor: [0, 0, 0],
+        lineColor: [0, 0, 0],
         lineWidth: 0.3,
       },
       headStyles: {
-        fillColor: [30, 30, 30],
-        textColor: [255, 255, 255],
+        fillColor: [253, 224, 71],
+        textColor: [0, 0, 0],
         fontStyle: 'bold',
         fontSize: 9,
       },
       bodyStyles: { fillColor: [255, 255, 255] },
-      alternateRowStyles: { fillColor: [245, 245, 245] },
+      alternateRowStyles: { fillColor: [255, 251, 235] },
       columnStyles: {
         0: { cellWidth: 60 },
         1: { halign: 'right', cellWidth: 30 },
@@ -327,18 +327,18 @@ export function Reports() {
         font: 'helvetica',
         fontSize: 9,
         cellPadding: 3,
-        textColor: [20, 20, 20],
-        lineColor: [180, 180, 180],
+        textColor: [0, 0, 0],
+        lineColor: [0, 0, 0],
         lineWidth: 0.3,
       },
       headStyles: {
-        fillColor: [30, 30, 30],
-        textColor: [255, 255, 255],
+        fillColor: [253, 224, 71],
+        textColor: [0, 0, 0],
         fontStyle: 'bold',
         fontSize: 9,
       },
       bodyStyles: { fillColor: [255, 255, 255] },
-      alternateRowStyles: { fillColor: [245, 245, 245] },
+      alternateRowStyles: { fillColor: [255, 251, 235] },
       columnStyles: {
         0: { cellWidth: 30 },
         2: { halign: 'center', cellWidth: 18 },
@@ -375,18 +375,18 @@ export function Reports() {
         font: 'helvetica',
         fontSize: 9,
         cellPadding: 3,
-        textColor: [20, 20, 20],
-        lineColor: [180, 180, 180],
+        textColor: [0, 0, 0],
+        lineColor: [0, 0, 0],
         lineWidth: 0.3,
       },
       headStyles: {
-        fillColor: [30, 30, 30],
-        textColor: [255, 255, 255],
+        fillColor: [253, 224, 71],
+        textColor: [0, 0, 0],
         fontStyle: 'bold',
         fontSize: 9,
       },
       bodyStyles: { fillColor: [255, 255, 255] },
-      alternateRowStyles: { fillColor: [245, 245, 245] },
+      alternateRowStyles: { fillColor: [255, 251, 235] },
       columnStyles: {
         1: { cellWidth: 35 },
         2: { halign: 'right', cellWidth: 35 },
@@ -397,7 +397,7 @@ export function Reports() {
 
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
-      doc.setDrawColor(30, 30, 30);
+      doc.setDrawColor(253, 224, 71);
       doc.setLineWidth(0.4);
       doc.line(12, pageHeight - 14, pageWidth - 12, pageHeight - 14);
       doc.setFont('helvetica', 'normal');
@@ -449,13 +449,13 @@ export function Reports() {
   };
 
   const card = `${
-    isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'
+    isDarkMode ? 'bg-black border-yellow-300/30' : 'bg-white border-yellow-300'
   } border rounded-2xl p-6 shadow-sm`;
 
   const input = `w-full px-4 py-2 border rounded-xl text-sm ${
     isDarkMode
-      ? 'bg-slate-700 border-slate-600 text-white'
-      : 'bg-white border-pink-200 text-gray-900'
+      ? 'bg-zinc-950 border-yellow-300/40 text-yellow-300 placeholder:text-yellow-500'
+      : 'bg-white border-yellow-300 text-black placeholder:text-zinc-500'
   }`;
 
   return (
@@ -463,23 +463,23 @@ export function Reports() {
 
       {/* Header */}
       <div>
-        <h1 className={`text-3xl font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+        <h1 className={`text-3xl font-bold tracking-tight ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
           Relatórios
         </h1>
-        <p className={`text-sm mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+        <p className={`text-sm mt-1 ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
           Gere e exporte relatórios de vendas, despesas e lucros
         </p>
       </div>
 
       {/* Filtro de período */}
       <div className={card}>
-        <h3 className={`text-sm font-semibold uppercase tracking-wider mb-4 ${isDarkMode ? 'text-slate-300' : 'text-gray-500'}`}>
+        <h3 className={`text-sm font-semibold uppercase tracking-wider mb-4 ${isDarkMode ? 'text-yellow-300' : 'text-zinc-700'}`}>
           Filtrar por Período
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className={`block text-xs mb-1 font-medium ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+            <label className={`block text-xs mb-1 font-medium ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
               Data inicial
             </label>
             <input
@@ -491,7 +491,7 @@ export function Reports() {
           </div>
 
           <div>
-            <label className={`block text-xs mb-1 font-medium ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+            <label className={`block text-xs mb-1 font-medium ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
               Data final
             </label>
             <input
@@ -506,38 +506,38 @@ export function Reports() {
 
       {/* Cards de resumo */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className={`${card} border-l-4 border-l-emerald-400`}>
-          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+        <div className={`${card} border-l-4 border-l-yellow-300`}>
+          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
             Receita
           </p>
-          <p className="text-2xl font-bold text-emerald-500">
+          <p className="text-2xl font-bold text-yellow-500">
             R$ {money(totalRevenue)}
           </p>
-          <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-xs mt-1 ${isDarkMode ? 'text-yellow-600' : 'text-zinc-500'}`}>
             {groupedSales.length} vendas no período
           </p>
         </div>
 
         <div className={`${card} border-l-4 border-l-red-400`}>
-          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
             Despesas
           </p>
           <p className="text-2xl font-bold text-red-500">
             R$ {money(totalExpensesAmount)}
           </p>
-          <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-xs mt-1 ${isDarkMode ? 'text-yellow-600' : 'text-zinc-500'}`}>
             {filteredExpenses.length} registros no período
           </p>
         </div>
 
-        <div className={`${card} border-l-4 ${netProfit >= 0 ? 'border-l-pink-500' : 'border-l-red-500'}`}>
-          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+        <div className={`${card} border-l-4 ${netProfit >= 0 ? 'border-l-yellow-400' : 'border-l-red-500'}`}>
+          <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
             Lucro Líquido
           </p>
-          <p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-pink-600' : 'text-red-500'}`}>
+          <p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-black' : 'text-red-500'}`}>
             R$ {money(netProfit)}
           </p>
-          <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-xs mt-1 ${isDarkMode ? 'text-yellow-600' : 'text-zinc-500'}`}>
             {totalRevenue > 0
               ? `Margem de ${((netProfit / totalRevenue) * 100).toFixed(1)}%`
               : 'Sem receita no período'}
@@ -549,7 +549,7 @@ export function Reports() {
       <div className={card}>
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-semibold ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
               Despesas do Período
             </h3>
             <p className={`text-xs mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-gray-400'}`}>
@@ -563,7 +563,7 @@ export function Reports() {
               setExpenseForm({ description: '', value: '' });
               setShowExpenseModal(true);
             }}
-            className="flex items-center gap-2 bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+            className="flex items-center gap-2 bg-yellow-300 hover:bg-yellow-400 text-black px-4 py-2 rounded-xl text-sm font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Nova Despesa
@@ -571,7 +571,7 @@ export function Reports() {
         </div>
 
         {filteredExpenses.length === 0 ? (
-          <div className={`text-center py-10 rounded-xl border border-dashed ${isDarkMode ? 'border-slate-600 text-slate-400' : 'border-pink-200 text-gray-400'}`}>
+          <div className={`text-center py-10 rounded-xl border border-dashed ${isDarkMode ? 'border-slate-600 text-slate-400' : 'border-yellow-300 text-zinc-500'}`}>
             <p className="font-medium text-sm">Nenhuma despesa no período</p>
             <p className="text-xs mt-1">Ajuste o período ou adicione uma nova despesa.</p>
           </div>
@@ -581,11 +581,11 @@ export function Reports() {
               <div
                 key={exp.id}
                 className={`flex justify-between items-center p-4 rounded-xl border ${
-                  isDarkMode ? 'bg-slate-700 border-slate-600' : 'bg-pink-50 border-pink-100'
+                  isDarkMode ? 'bg-zinc-950 border-yellow-300/30' : 'bg-yellow-50 border-yellow-300'
                 }`}
               >
                 <div>
-                  <p className={`font-semibold text-sm ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`font-semibold text-sm ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
                     {exp.description}
                   </p>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -600,7 +600,7 @@ export function Reports() {
 
                   <button
                     onClick={() => handleEditExpense(exp)}
-                    className="p-1.5 text-pink-500 hover:bg-pink-100 rounded-lg transition-all"
+                    className="p-1.5 text-black hover:bg-yellow-200 rounded-lg transition-all"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -624,16 +624,16 @@ export function Reports() {
           onClick={exportToPDF}
           className={`flex items-center gap-4 p-6 rounded-2xl border-2 transition-all ${
             isDarkMode
-              ? 'border-pink-800 bg-pink-900/20 hover:bg-pink-900/30'
-              : 'border-pink-200 bg-pink-50 hover:bg-pink-100'
+              ? 'border-yellow-300/40 bg-yellow-300/10 hover:bg-yellow-300/20'
+              : 'border-yellow-300 bg-yellow-50 hover:bg-yellow-100'
           }`}
         >
-          <div className="w-12 h-12 rounded-xl bg-pink-600 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-yellow-300 flex items-center justify-center shrink-0">
             <FileText className="w-6 h-6 text-white" />
           </div>
 
           <div className="text-left">
-            <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            <p className={`font-semibold ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
               Exportar para PDF
             </p>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -641,23 +641,23 @@ export function Reports() {
             </p>
           </div>
 
-          <Download className="w-5 h-5 text-pink-500 ml-auto" />
+          <Download className="w-5 h-5 text-yellow-500 ml-auto" />
         </button>
 
         <button
           onClick={exportToExcel}
           className={`flex items-center gap-4 p-6 rounded-2xl border-2 transition-all ${
             isDarkMode
-              ? 'border-green-800 bg-green-900/20 hover:bg-green-900/30'
-              : 'border-green-200 bg-green-50 hover:bg-green-100'
+              ? 'border-yellow-300/40 bg-black hover:bg-zinc-900'
+              : 'border-yellow-300 bg-white hover:bg-yellow-50'
           }`}
         >
-          <div className="w-12 h-12 rounded-xl bg-green-600 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-black flex items-center justify-center shrink-0">
             <FileText className="w-6 h-6 text-white" />
           </div>
 
           <div className="text-left">
-            <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            <p className={`font-semibold ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
               Exportar para Excel
             </p>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -665,23 +665,23 @@ export function Reports() {
             </p>
           </div>
 
-          <Download className="w-5 h-5 text-green-500 ml-auto" />
+          <Download className="w-5 h-5 text-yellow-500 ml-auto" />
         </button>
 
         <button
           onClick={handleCreateBackup}
           className={`flex items-center gap-4 p-6 rounded-2xl border-2 transition-all ${
             isDarkMode
-              ? 'border-slate-700 bg-slate-800 hover:bg-slate-700'
-              : 'border-slate-200 bg-white hover:bg-slate-50'
+              ? 'border-yellow-300/40 bg-black hover:bg-zinc-900'
+              : 'border-yellow-300 bg-white hover:bg-yellow-50'
           }`}
         >
-          <div className="w-12 h-12 rounded-xl bg-slate-700 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-black flex items-center justify-center shrink-0">
             <Download className="w-6 h-6 text-white" />
           </div>
 
           <div className="text-left">
-            <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            <p className={`font-semibold ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
               Fazer Backup
             </p>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -689,7 +689,7 @@ export function Reports() {
             </p>
           </div>
 
-          <Download className="w-5 h-5 text-slate-500 ml-auto" />
+          <Download className="w-5 h-5 text-yellow-500 ml-auto" />
         </button>
       </div>
 
@@ -699,8 +699,8 @@ export function Reports() {
           onClick={handleLoadBackups}
           className={`px-4 py-2 rounded-xl border text-sm font-medium transition-all ${
             isDarkMode
-              ? 'border-slate-700 text-slate-200 hover:bg-slate-700'
-              : 'border-gray-200 text-gray-700 hover:bg-gray-100'
+              ? 'border-yellow-300/40 text-yellow-300 hover:bg-yellow-300/10'
+              : 'border-yellow-300 text-black hover:bg-yellow-100'
           }`}
         >
           Ver Backups
@@ -710,8 +710,8 @@ export function Reports() {
           onClick={handleOpenFolder}
           className={`px-4 py-2 rounded-xl border text-sm font-medium transition-all ${
             isDarkMode
-              ? 'border-slate-700 text-slate-200 hover:bg-slate-700'
-              : 'border-gray-200 text-gray-700 hover:bg-gray-100'
+              ? 'border-yellow-300/40 text-yellow-300 hover:bg-yellow-300/10'
+              : 'border-yellow-300 text-black hover:bg-yellow-100'
           }`}
         >
           Abrir Pasta
@@ -722,7 +722,7 @@ export function Reports() {
       {showBackups && (
         <div className={card}>
           <div className="flex justify-between items-center mb-4">
-            <h3 className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            <h3 className={`font-semibold ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
               Backups disponíveis
             </h3>
 
@@ -745,12 +745,12 @@ export function Reports() {
                   key={backup.name}
                   className={`flex justify-between items-center p-3 rounded-xl border ${
                     isDarkMode
-                      ? 'border-slate-700 bg-slate-700'
-                      : 'border-gray-200 bg-gray-50'
+                      ? 'border-yellow-300/40 bg-zinc-950'
+                      : 'border-yellow-300 bg-yellow-50'
                   }`}
                 >
                   <div>
-                    <p className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+                    <p className={`text-sm font-medium ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
                       {backup.name}
                     </p>
                     <p className="text-xs text-gray-400">
@@ -760,7 +760,7 @@ export function Reports() {
 
                   <button
                     onClick={() => handleRestore(backup.name)}
-                    className="px-3 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white text-sm"
+                    className="px-3 py-2 rounded-lg bg-yellow-300 hover:bg-yellow-400 text-black text-sm"
                   >
                     Restaurar
                   </button>
@@ -776,16 +776,16 @@ export function Reports() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div
             className={`${
-              isDarkMode ? 'bg-slate-800 border-pink-900/40' : 'bg-white border-pink-100'
+              isDarkMode ? 'bg-black border-yellow-300/30' : 'bg-white border-yellow-300'
             } border p-6 rounded-2xl w-full max-w-md shadow-xl`}
           >
-            <h2 className={`text-lg font-bold mb-5 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            <h2 className={`text-lg font-bold mb-5 ${isDarkMode ? 'text-yellow-300' : 'text-black'}`}>
               {editingExpense ? 'Editar Despesa' : 'Nova Despesa'}
             </h2>
 
             <div className="space-y-4">
               <div>
-                <label className={`block text-xs font-medium mb-1 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                <label className={`block text-xs font-medium mb-1 ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
                   Descrição
                 </label>
                 <input
@@ -798,7 +798,7 @@ export function Reports() {
               </div>
 
               <div>
-                <label className={`block text-xs font-medium mb-1 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                <label className={`block text-xs font-medium mb-1 ${isDarkMode ? 'text-yellow-500' : 'text-zinc-600'}`}>
                   Valor (R$)
                 </label>
                 <input
@@ -815,8 +815,8 @@ export function Reports() {
                   onClick={() => setShowExpenseModal(false)}
                   className={`flex-1 py-2.5 rounded-xl font-medium text-sm transition-all ${
                     isDarkMode
-                      ? 'bg-slate-700 hover:bg-slate-600 text-white'
-                      : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                      ? 'bg-zinc-900 hover:bg-zinc-800 text-yellow-300 border border-yellow-300/30'
+                      : 'bg-yellow-50 hover:bg-yellow-100 text-black border border-yellow-300'
                   }`}
                 >
                   Cancelar
@@ -824,7 +824,7 @@ export function Reports() {
 
                 <button
                   onClick={handleExpenseSubmit}
-                  className="flex-1 py-2.5 bg-pink-600 hover:bg-pink-700 text-white rounded-xl font-medium text-sm transition-all"
+                  className="flex-1 py-2.5 bg-yellow-300 hover:bg-yellow-400 text-black rounded-xl font-medium text-sm transition-all"
                 >
                   {editingExpense ? 'Atualizar' : 'Salvar'}
                 </button>

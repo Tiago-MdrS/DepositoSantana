@@ -131,7 +131,6 @@ export function Sales({ setActivePage }) {
       return;
     }
 
-    // Se parecer código de barras (só números com 4+ dígitos), não mostra dropdown
     const isBarcode = /^\d{4,}$/.test(v);
     if (isBarcode) {
       setSuggestions([]);
@@ -152,7 +151,6 @@ export function Sales({ setActivePage }) {
     setSuggestions([]);
     setSelectedSuggestionIndex(-1);
 
-    // Busca exata por código de barras
     const byBarcode = products.find((p) => getBarcode(p) === v);
     if (byBarcode) {
       addToCart(byBarcode);
@@ -273,20 +271,19 @@ export function Sales({ setActivePage }) {
     focusBarcode();
   }
 
-  const panel = isDarkMode
-    ? 'bg-slate-800 border-pink-900/40'
-    : 'bg-white border-pink-100';
+const panel = isDarkMode
+  ? 'bg-slate-800 border-yellow-700/40'
+  : 'bg-white border-yellow-400';
 
-  const input = isDarkMode
-    ? 'bg-slate-700 text-white border-slate-600'
-    : 'bg-white border-pink-200';
-
+const input = isDarkMode
+  ? 'bg-slate-700 text-white border-slate-600'
+  : 'bg-white border-yellow-400';
   return (
     <div className="space-y-5">
       <div className="flex justify-between items-center">
         <h1
           className={`text-3xl font-display font-bold ${
-            isDarkMode ? 'text-white' : 'text-gray-900'
+            isDarkMode ? 'text-white' : 'text-black'
           }`}
         >
           Caixa
@@ -296,7 +293,7 @@ export function Sales({ setActivePage }) {
       {/* Barra de busca com autocomplete */}
       <div className={`${panel} border rounded-xl p-5`}>
         <div className="flex gap-3 items-center" ref={dropdownRef}>
-          <ScanBarcode className="text-pink-600 shrink-0" />
+          <ScanBarcode className="text-black shrink-0" />
 
           <div className="relative w-full">
             <input
@@ -315,7 +312,7 @@ export function Sales({ setActivePage }) {
                 className={`absolute top-full left-0 right-0 mt-1 rounded-xl border shadow-2xl z-50 overflow-hidden ${
                   isDarkMode
                     ? 'bg-slate-800 border-slate-600'
-                    : 'bg-white border-pink-100'
+                    : 'bg-white border-yellow-300'
                 }`}
               >
                 {/* Cabeçalho do dropdown */}
@@ -323,7 +320,7 @@ export function Sales({ setActivePage }) {
                   className={`px-4 py-2 text-xs font-semibold uppercase tracking-wider border-b ${
                     isDarkMode
                       ? 'text-slate-400 border-slate-700 bg-slate-900/60'
-                      : 'text-slate-500 border-pink-50 bg-pink-50'
+                      : 'text-slate-500 border-yellow-300 bg-yellow-100'
                   }`}
                 >
                   {suggestions.length} produto(s) — ↑↓ navegar · Enter selecionar · Esc fechar
@@ -340,15 +337,15 @@ export function Sales({ setActivePage }) {
                       key={product.id}
                       onClick={() => !outOfStock && selectSuggestion(product)}
                       className={`w-full flex items-center justify-between px-4 py-3 text-left transition-colors border-b last:border-0 ${
-                        isDarkMode ? 'border-slate-700' : 'border-pink-50'
+                        isDarkMode ? 'border-slate-700' : 'border-yellow-300'
                       } ${
                         outOfStock
                           ? 'opacity-40 cursor-not-allowed'
                           : isSelected
-                          ? 'bg-pink-600 text-white'
+                          ? 'bg-yellow-400 text-white'
                           : isDarkMode
                           ? 'hover:bg-slate-700 text-white'
-                          : 'hover:bg-pink-50 text-gray-900'
+                          : 'hover:bg-yellow-100 text-gray-900'
                       }`}
                     >
                       {/* Nome e detalhes */}
@@ -359,7 +356,7 @@ export function Sales({ setActivePage }) {
                         <span
                           className={`text-xs mt-0.5 truncate ${
                             isSelected
-                              ? 'text-pink-100'
+                              ? 'text-yellow-100'
                               : isDarkMode
                               ? 'text-slate-400'
                               : 'text-slate-400'
@@ -378,7 +375,7 @@ export function Sales({ setActivePage }) {
                       <div className="flex items-center gap-3 shrink-0 ml-4">
                         <span
                           className={`font-bold text-sm ${
-                            isSelected ? 'text-white' : 'text-pink-600'
+                            isSelected ? 'text-white' : 'text-yellow-600'
                           }`}
                         >
                           {formatMoney(getPrice(product))}
@@ -409,7 +406,7 @@ export function Sales({ setActivePage }) {
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-5">
         {/* CARRINHO */}
         <div className={`${panel} border rounded-xl`}>
-          <div className="bg-pink-600 text-white px-5 py-3 font-bold flex justify-between">
+          <div className="bg-yellow-400 text-black px-5 py-3 font-bold flex justify-between">
             <span>Itens</span>
             <span>{cart.length}</span>
           </div>
@@ -418,7 +415,7 @@ export function Sales({ setActivePage }) {
             <div className="p-10 text-center text-gray-400">Carrinho vazio</div>
           ) : (
             <table className="w-full">
-              <thead className="bg-pink-50">
+              <thead className="bg-yellow-100">
                 <tr>
                   <th className="p-3 text-left">Produto</th>
                   <th>Qtd</th>
@@ -457,7 +454,7 @@ export function Sales({ setActivePage }) {
         {/* RESUMO */}
         <div className={`${panel} border rounded-xl p-5 space-y-4`}>
           <div className="flex justify-between">
-            <span>Subtotal</span>
+            <span>Desconto</span>
             <strong>{formatMoney(subtotal)}</strong>
           </div>
 
@@ -481,7 +478,7 @@ export function Sales({ setActivePage }) {
             </div>
           )}
 
-          <div className="bg-pink-600 text-white p-5 rounded-xl text-center">
+          <div className="bg-yellow-400 text-black p-5 rounded-xl text-center">
             <h2 className="text-3xl font-bold">{formatMoney(total)}</h2>
           </div>
 
@@ -511,7 +508,7 @@ export function Sales({ setActivePage }) {
 
           <button
             onClick={finalizeSale}
-            className="w-full py-3 bg-green-600 text-white rounded-xl font-bold"
+            className="w-full py-3 bg-yellow-400 text-black rounded-xl font-bold"
           >
             Finalizar Venda
           </button>
