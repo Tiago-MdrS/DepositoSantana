@@ -13,7 +13,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.json({ mensagem: "Backend Belle Cosméticos rodando!" });
+  res.json({ mensagem: "Backend DEP SANTANA rodando!" });
 });
 
 app.use("/produtos", produtosRoutes);

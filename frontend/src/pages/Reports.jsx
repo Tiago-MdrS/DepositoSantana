@@ -4,6 +4,8 @@ import { useStore } from '../store';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { COMPANY } from '../config/company';
+
 import {
   cancelSale,
   createBackup,
@@ -11,6 +13,7 @@ import {
   restoreBackup,
   openBackupFolder
 } from "../services/api";
+
 import { notify } from '../utils/notify';
 
 function getImageBase64(url) {
@@ -193,7 +196,7 @@ export function Reports() {
     const pageHeight = doc.internal.pageSize.getHeight();
 
     const storeData = JSON.parse(localStorage.getItem('storeData')) || {
-      nome: 'BelleCosméticos',
+      nome: COMPANY.name,
       cnpj: '',
       telefone: '',
       endereco: '',
@@ -211,7 +214,7 @@ export function Reports() {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(13);
     doc.setTextColor(20, 20, 20);
-    doc.text((storeData.nome || 'BelleCosméticos').toUpperCase(), textX, 16);
+    doc.text((storeData.nome || COMPANY.name).toUpperCase(), textX, 16);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
@@ -404,14 +407,16 @@ export function Reports() {
       doc.setFontSize(7);
       doc.setTextColor(130, 130, 130);
       doc.text(
-        `${storeData.nome || 'BelleCosméticos'} · Gerado em ${new Date().toLocaleString('pt-BR')} · Página ${i} de ${totalPages}`,
+        `${storeData.nome || COMPANY.name} · Gerado em ${new Date().toLocaleString('pt-BR')} · Página ${i} de ${totalPages}`,
         pageWidth / 2,
         pageHeight - 8,
         { align: 'center' }
       );
     }
 
-    doc.save(`relatorio-belle-${dateRange.startDate}.pdf`);
+    const fileName = `${COMPANY.reportPrefix}-${dateRange.startDate}.pdf`;
+    doc.save(fileName);
+    notify.success(`Relatório gerado: ${fileName}`);
   };
 
   const exportToExcel = () => {
@@ -419,6 +424,8 @@ export function Reports() {
 
     const summarySheet = XLSX.utils.json_to_sheet([
       {
+        Empresa: COMPANY.name,
+        Periodo: `${formatDate(dateRange.startDate)} até ${formatDate(dateRange.endDate)}`,
         Receita: totalRevenue,
         Despesas: totalExpensesAmount,
         Lucro: netProfit,
@@ -427,6 +434,7 @@ export function Reports() {
 
     const salesSheet = XLSX.utils.json_to_sheet(
       groupedSales.map((sale) => ({
+        Empresa: COMPANY.name,
         Data: formatDate(sale.date),
         Produto: sale.productName,
         Quantidade: sale.quantity,
@@ -436,6 +444,7 @@ export function Reports() {
 
     const expensesSheet = XLSX.utils.json_to_sheet(
       filteredExpenses.map((exp) => ({
+        Empresa: COMPANY.name,
         Descrição: exp.description,
         Data: formatDate(exp.date?.split('T')[0]),
         Valor: exp.value,
@@ -445,7 +454,10 @@ export function Reports() {
     XLSX.utils.book_append_sheet(wb, summarySheet, 'Resumo');
     XLSX.utils.book_append_sheet(wb, salesSheet, 'Vendas');
     XLSX.utils.book_append_sheet(wb, expensesSheet, 'Despesas');
-    XLSX.writeFile(wb, `relatorio-belle-${dateRange.startDate}.xlsx`);
+
+    const fileName = `${COMPANY.reportPrefix}-${dateRange.startDate}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+    notify.success(`Relatório gerado: ${fileName}`);
   };
 
   const card = `${
