@@ -1,123 +1,188 @@
-## BelleCosméticos
+````md
+# 🏪 Santana PDV Pro
 
-Sistema profissional para gerenciamento completo de loja com PDV (caixa), estoque, financeiro e relatórios, utilizando backend com SQLite.
+![Status](https://img.shields.io/badge/status-production--ready-green)
+![Version](https://img.shields.io/badge/version-1.0-blue)
+![License](https://img.shields.io/badge/license-MIT-black)
+![Stack](https://img.shields.io/badge/stack-React%20%7C%20Node%20%7C%20SQLite-yellow)
 
-## Sobre o Projeto
+Sistema profissional de **PDV (Ponto de Venda)** completo para lojas físicas, com controle de estoque, financeiro, relatórios e backup automático.
 
-O BelleCosméticos é um sistema moderno para controle de uma loja real, permitindo registrar vendas, controlar estoque automaticamente, acompanhar desempenho financeiro e gerar relatórios profissionais.
+---
 
-O sistema possui integração completa com backend, garantindo maior confiabilidade dos dados.
+## 📌 Sobre o Projeto
 
-## Funcionalidades
+O **Santana PDV Pro** é um sistema moderno desenvolvido para controle completo de uma loja física, permitindo:
 
-# PDV (Caixa)
-Registro de vendas em tempo real
-Leitura por código de barras
-Carrinho de compras
-Múltiplas formas de pagamento
-Finalização de venda automática
-Limpeza do carrinho após venda
-Redirecionamento automático para relatórios
+- Registro de vendas em tempo real
+- Controle automático de estoque
+- Gestão financeira
+- Relatórios profissionais (PDF e Excel)
+- Backup seguro local
 
-# Financeiro
+Projetado para uso real em comércio, com foco em desempenho, simplicidade e confiabilidade.
 
-Registro de despesas
-Controle de receitas
-Cálculo automático de lucro
-Ticket médio
-Resumo financeiro em tempo real
+---
 
-# Estoque
+## 🚀 Funcionalidades
 
-Cadastro de produtos
-Controle automático de quantidade
-Baixa automática ao vender
-Alerta de estoque baixo
-Histórico de movimentações
-Integração direta com vendas
+### 🧾 PDV (Caixa)
 
-# Dashboard
+- Venda rápida estilo mercado
+- Leitura por código de barras
+- Carrinho inteligente
+- Múltiplas formas de pagamento
+- Finalização automática
+- Atualização automática de estoque
 
-Indicadores (KPIs)
-Produtos mais vendidos
-Receita do dia
-Ticket médio
-Visão geral da loja
+---
 
-# Relatórios
+### 📦 Estoque
 
-Exportação em PDF profissional
-Exportação em Excel
-Filtro por período
-Relatório com:
-Vendas
-Despesas
-Lucro
-Cabeçalho personalizado com dados da loja~
+- Cadastro completo de produtos
+- Controle automático de quantidade
+- Alerta de estoque baixo
+- Histórico de movimentações
+- Integração com vendas
 
-# Configurações
+---
 
-Cadastro de dados da loja:
-Nome
-CNPJ
-Telefone
-Endereço
-E-mail
-Utilizado automaticamente nos relatórios
+### 💰 Financeiro
 
-## Tecnologias Utilizadas
+- Registro de despesas
+- Controle de receitas
+- Cálculo automático de lucro
+- Ticket médio
 
-# Frontend
+---
 
-React
-Vite
-Zustand
-Tailwind CSS
-Lucide Icons
+### 📊 Dashboard
 
-# Backend
-Node.js
-Express
-SQLite (better-sqlite3)
-Relatórios
-jsPDF
-jspdf-autotable
-XLSX
+- Indicadores (KPIs)
+- Produtos mais vendidos
+- Receita do dia
+- Visão geral da loja
 
-## Instalação
-git clone https://github.com/seu-usuario/bellecosmeticos.git
+---
 
-# Frontend
+### 📄 Relatórios
+
+- Exportação em **PDF profissional**
+- Exportação em **Excel**
+- Filtro por período
+- Relatórios com:
+  - Vendas
+  - Despesas
+  - Lucro
+- Cabeçalho personalizado com dados da loja
+
+```txt
+relatorio-deposito-santana-YYYY-MM-DD.pdf
+````
+
+---
+
+### 💾 Backup
+
+* Criação manual
+* Backup automático
+* Restauração de dados
+* Abertura da pasta de backups
+
+```txt
+deposito-santana-backup-YYYY-MM-DD_HH-MM-SS.db
+```
+
+---
+
+## 🛠️ Tecnologias
+
+### Frontend
+
+* React
+* Vite
+* Zustand
+* Tailwind CSS
+* Lucide Icons
+
+### Backend
+
+* Node.js
+* Express
+* SQLite (better-sqlite3)
+
+### Relatórios
+
+* jsPDF
+* jspdf-autotable
+* XLSX
+
+---
+
+## ⚙️ Instalação
+
+```bash
+git clone https://github.com/seu-usuario/santana-pdv-pro.git
+```
+
+### Frontend
+
+```bash
 npm install
 npm run dev
+```
 
-# Backend
+### Backend
 
+```bash
 cd backend
 npm install
 npm run dev
+```
 
-## Endpoints da API
+---
 
-Produtos
+## 🔌 API
+
+### Produtos
+
+```
 GET /produtos
 POST /produtos
 PUT /produtos/:id
 DELETE /produtos/:id
-Vendas
+```
+
+### Vendas
+
+```
 GET /vendas
 POST /vendas
+```
 
-## Build para produção
+---
 
+## 📦 Build
+
+```bash
 npm run build
+```
 
-## Gerar executável (.exe)
+---
 
-npm run dist 
+## 💻 Executável (.exe)
 
-## Estrutura do Projeto
+```bash
+npm run dist
+```
 
+Sistema pronto para uso em loja.
+
+---
+
+## 📁 Estrutura do Projeto
+
+```
 src/
 ├── components/
 ├── pages/
@@ -127,41 +192,58 @@ src/
 │   ├── Reports.jsx
 │   └── Settings.jsx
 ├── services/
-│   └── api.js
 ├── store/
-│   └── index.js
 └── App.jsx
 
 backend/
 ├── routes/
-│   ├── produtos.routes.js
-│   └── vendas.routes.js
+├── utils/
+│   └── backup.js
 ├── database.js
 └── server.js
+```
 
-## Diferenciais
-Sistema completo com backend real
-PDV estilo caixa profissional
-Controle automático de estoque
-Relatórios exportáveis
-Interface moderna estilo SaaS
+---
 
-## Melhorias Futuras
-Login e autenticação
-Multiusuário
-Backup automático
-Impressão de cupom
-Integração com pagamentos
-Gráficos avançados
+## ⭐ Diferenciais
 
-# Autor
+* Sistema 100% offline
+* Alta performance
+* Interface moderna estilo SaaS
+* PDV profissional
+* Controle automático de estoque
+* Backup integrado
 
-Desenvolvido por Tiago Madeira
+---
 
-## Observação
+## 🔮 Roadmap
 
-O BelleCosméticos já está pronto para uso real em loja física e pode ser evoluído para:
+* [ ] Login e autenticação
+* [ ] Multiusuário
+* [ ] Impressão de cupom fiscal
+* [ ] Integração com pagamentos
+* [ ] Gráficos avançados
+* [ ] Versão SaaS
 
-Sistema comercial vendável
-Aplicação desktop (Electron)
-SaaS completo
+---
+
+## 👨‍💻 Autor
+
+**Tiago Madeira**
+
+---
+
+## 💼 Comercial
+
+Sistema pronto para ser utilizado como:
+
+* Software para lojas físicas
+* Sistema de PDV completo
+* Aplicação desktop (Electron)
+* Base para SaaS
+
+---
+
+## ⚠️ Licença
+
+MIT
