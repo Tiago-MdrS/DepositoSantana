@@ -3,12 +3,18 @@ import path from "path";
 import os from "os";
 import { exec } from "child_process";
 
+const COMPANY = {
+  name: "Depósito Santana",
+  slug: "deposito-santana",
+  backupPrefix: "deposito-santana-backup",
+};
+
 const DB_PATH = path.resolve("belle.db");
 
 const BACKUP_DIR = path.join(
   os.homedir(),
   "Documents",
-  "BelleCosmeticos",
+  "DepositoSantana",
   "backups"
 );
 
@@ -31,7 +37,7 @@ export function createBackup() {
     throw new Error("Banco de dados belle.db não encontrado.");
   }
 
-  const backupName = `belle-backup-${formatDate()}.db`;
+  const backupName = `${COMPANY.backupPrefix}-${formatDate()}.db`;
   const backupPath = path.join(BACKUP_DIR, backupName);
 
   fs.copyFileSync(DB_PATH, backupPath);
