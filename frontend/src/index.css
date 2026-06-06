@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --belle-primary: #facc15;
+  --belle-primary-dark: #eab308;
+  --belle-primary-light: #fef3c7;
+  --belle-bg-light: #f8fafc;
+  --belle-text: #0f172a;
+  --belle-black: #0f172a;
+  --belle-white: #ffffff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--belle-bg-light);
+  color: var(--belle-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--belle-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--belle-primary-dark);
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--belle-primary-dark);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--belle-primary);
+}
+
+/* Smooth transitions */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Selection */
+::selection {
+  background: var(--belle-primary);
+  color: var(--belle-black);
+}
+
+/* Focus styles */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--belle-primary);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+}
+
+/* Buttons global helper */
+button {
+  transition: all 0.2s ease;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft 0.3s ease-out;
+}
+
+/* Belle utility classes */
+.belle-gradient {
+  background: linear-gradient(135deg, var(--belle-primary), var(--belle-primary-dark));
+  color: var(--belle-black);
+}
+
+.belle-shadow {
+  box-shadow: 0 10px 25px rgba(250, 204, 21, 0.22);
+}
+
+.belle-card {
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  background: var(--belle-white);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+}
+:root {
+  --app-primary: #fde047;
+  --app-primary-hover: #facc15;
+  --app-primary-soft: #fef9c3;
+  --app-primary-border: #fcd34d;
+  --app-text: #111827;
+  --app-white: #ffffff;
+}
+
+/* Botão principal */
+.btn-primary {
+  background: var(--app-primary);
+  color: var(--app-text);
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: var(--app-primary-hover);
+}
+
+/* Card padrão */
+.card-primary {
+  background: var(--app-white);
+  border: 1px solid var(--app-primary-border);
+  border-radius: 1rem;
+}
+
+/* Input padrão */
+.input-primary {
+  background: var(--app-white);
+  border: 1px solid var(--app-primary-border);
+  color: var(--app-text);
+  border-radius: 0.75rem;
+}
+
+.input-primary:focus {
+  outline: none;
+  border-color: var(--app-primary-hover);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+}
+
+/* Badge amarelo */
+.badge-primary {
+  background: var(--app-primary-soft);
+  color: #854d0e;
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+/* Ícones */
+.icon-primary {
+  color: var(--app-text);
+}
+
+/* Tabela */
+.table-head-primary {
+  background: var(--app-primary-soft);
+  border-color: var(--app-primary-border);
+}
+
+.table-row-primary:hover {
+  background: var(--app-primary-soft);
+}
